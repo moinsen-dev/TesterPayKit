@@ -66,12 +66,25 @@ integration is safe to ship:
 1. **Fail-safe / non-blocking init.** TPK init runs inside a try/catch
    and must never throw into the host or block first paint/render. If it
    is gated off or init fails, the host runs clean and the SDK is inert.
-2. **Build-flag / env gating.** Capture only in debug/dev builds or when
-   an explicit beta flag is set — `--dart-define=<APP>_TPK=true`
-   (Flutter), `EXPO_PUBLIC_TPK_ENABLED` (Expo),
-   `NEXT_PUBLIC_TPK_ENABLED` / `VITE_TPK_ENABLED` (Web), a DEBUG
-   compilation condition or env gate (Swift). A store/prod release
-   without the flag ships the SDK inert: no capture, no API contact.
+2. **Two builds: beta with TPK, store without (SDK 2.2.0).** Apple
+   rejects App Store builds that contain beta-testing features
+   (Guideline 2.2), and App Review runs in the same sandbox as
+   TestFlight — so "beta" can never be detected at runtime or switched
+   on by a server. The SDK reads a build channel, `beta` or `store`,
+   fixed when the app is built: debug/dev builds are `beta`, release
+   builds are `store` (completely inert: no UI, no network, no
+   permission prompts) unless built with `TPK_CHANNEL=beta`. Set up a
+   beta build variant for TestFlight / Play test tracks and submit only
+   the store variant for review. On Android the beta variant carries
+   `largest_release_audience = NONPRODUCTION`, so Google Play refuses
+   it in production. The web SDK defaults to `beta` (no store reviews
+   web apps). Exact per-platform setup: the reference file,
+   section "Beta and store builds". The one exception is the **version
+   notice** (update hint + "what's new"): it runs in both builds without
+   init, sends one anonymous request with no personal data, and the
+   releases are kept with `tpk release add` or in the console. Offer it
+   for store builds; see the SDK README, section "Update hint and
+   \"what's new\"".
 3. **The project UUID comes from `bootstrap`.** Never invent it. If the
    user doesn't have one, run the `bootstrap` skill first.
 4. **Verify the host still boots and doesn't hang** with TPK enabled —

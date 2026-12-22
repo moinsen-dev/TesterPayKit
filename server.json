@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.testerpaykit/testerpaykit",
+  "title": "TesterPayKit",
+  "description": "Read in-app bug reports from your own testers, plan what they test and see your app live.",
+  "version": "0.9.2",
+  "websiteUrl": "https://testerpaykit.com/claude-code",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.testerpaykit.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token (tpk_pat_…) from app.testerpaykit.com, Profile, Access tokens for Claude Code",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

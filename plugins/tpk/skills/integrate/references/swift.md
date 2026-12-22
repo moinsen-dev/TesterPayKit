@@ -44,10 +44,20 @@ Platforms: iOS 15+ / macOS 12+.
 ## Prerequisites
 
 - TPK project UUID is known (run the `bootstrap` skill first).
-- Decide the gating posture with the user: the SDK itself is
-  release-safe, but the convention is DEBUG builds + explicitly
-  flagged beta builds only (mirror the Flutter `MYAPP_TPK` pattern
-  with a compilation condition or environment check).
+- Set up a beta build and a store build (SDK 2.2.0+). Apple rejects
+  App Store builds with beta-testing features (Guideline 2.2) and App
+  Review runs in the same sandbox as TestFlight, so the SDK reads the
+  host's Info.plist key `TPKChannel`, fixed at build time: add a
+  "Beta" build configuration (copy of Release) with the build setting
+  `TPK_CHANNEL = beta` and `TPKChannel = $(TPK_CHANNEL)` in Info.plist
+  (generated plists: `INFOPLIST_KEY_TPKChannel`). Archive the Beta
+  configuration for TestFlight and Release for the App Store. Without a
+  value, `#if DEBUG` builds are beta and release builds are store: there
+  `TesterPayKit.initialize` returns `nil` and every `tpk*` modifier
+  renders only the host view. Hide views you embed yourself
+  (`TPKTesterDashboardView`, `TPKVerificationView`) with
+  `TesterPayKit.channel == .store`. Keep `NSMicrophoneUsageDescription`
+  in the Beta configuration only.
 
 ## Steps
 
@@ -80,13 +90,14 @@ Platforms: iOS 15+ / macOS 12+.
        func start() async {
            guard sdk == nil else { return }
            do {
-               let instance = try await TesterPayKit.initialize(
+               // nil in a store build: TPK stays off, the host runs as usual.
+               guard let instance = try await TesterPayKit.initialize(
                    config: TesterPayKitConfig(
                        projectId: Self.projectId,
                        testerCode: Self.testerCode,
                        apiBaseURL: Self.apiBaseURL
                    )
-               )
+               ) else { return }
                try await instance.startSession()
                await instance.installCrashHandler()
                sdk = instance

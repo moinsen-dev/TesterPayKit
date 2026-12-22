@@ -69,3 +69,9 @@ Every result carries `origin`: `"human"` for real people, `"ai"` for
 TesterPayKit's own AI testers. `get_test_results` returns only human
 results unless `include_ai` is true. Keep the two apart when you report —
 an AI tester's finding is not evidence from a real user.
+
+Store releases (what the SDK shows app users as update hint and "what's
+new"): `list_store_releases`, `set_store_release` (platform, version,
+notes `{de, en}`, `store_url`, `required`; same platform + version
+replaces), `remove_store_release`. CLI: `tpk release list|add|remove
+--project <id>`.

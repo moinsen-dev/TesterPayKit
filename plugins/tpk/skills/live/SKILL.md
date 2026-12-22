@@ -70,5 +70,6 @@ plain SwiftUI buttons need a loaded accessibility tree; Expo calls
 
 Marking a bug fixed (console or `tpk`) without naming a retester queues an
 AI retest of the bug's acceptance steps — only an app at or above the fixed
-version picks it up (Flutter and Expo, AI tester enabled). Passed →
+version picks it up (Flutter, Expo and Swift with the AI tester enabled:
+`aiRemoteTrigger`; Swift from the next release train). Passed →
 verified; failed → reopened with the failing step.

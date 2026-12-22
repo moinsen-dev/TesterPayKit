@@ -25,15 +25,27 @@ Default combo for native targets: the `testerpaykit` SDK **plus**
    test -f lib/main.dart
    ```
 
-2. **Detect the host's privacy / build-mode posture.**
-   Read any project-level `CLAUDE.md` / `VISION.md`. Default gating:
-   TPK runs in debug builds and in builds compiled with
-   `--dart-define=<APP>_TPK=true` (intended for TestFlight / beta
-   tracks). Store-release builds without the flag ship with the SDK
-   inert — no capture, no API contact. Rename `<APP>_TPK` to a
-   project-appropriate flag (e.g. `MYAPP_TPK`).
+2. **Set up a beta build and a store build (SDK 2.2.0+).**
+   Read any project-level `CLAUDE.md` / `VISION.md` first. Apple rejects
+   App Store builds with beta-testing features (Guideline 2.2) and App
+   Review runs in the same sandbox as TestFlight, so the SDK reads a
+   build channel fixed at compile time:
+   `--dart-define=TPK_CHANNEL=beta` for TestFlight / Play test tracks,
+   nothing (or `store`) for the store build. Debug runs without a value
+   are `beta`; release builds without `beta` are `store`, and there
+   `TesterPayKit.initialize` returns `null` and `TesterWrapper` renders
+   only its child — no capture, no API contact. Android: put
+   `<meta-data android:name="com.google.android.play.largest_release_audience" android:value="NONPRODUCTION"/>`
+   into the **beta flavor's** `AndroidManifest.xml`, so Google Play
+   refuses that build in production. Hide your own TPK settings with
+   `TesterPayKit.channel == TpkChannel.store`.
 
-3. **Add the dependencies (plain pub.dev — no path deps, no overrides).**
+3. **Check the Flutter version, then add the dependencies (plain pub.dev —
+   no path deps, no overrides).** SDK 2.2.0+ needs Flutter `>=3.47` and is
+   built on `material_ui`. A host on `flutter/material` works as long as
+   `TesterPayKitWrapper` is mounted in `MaterialApp.builder` (it brings the
+   `material_ui` localizations for its sheets); on Flutter 3.50 offer the
+   user `dart fix --apply --code=migrate_design_widgets` for the app itself.
    ```bash
    flutter pub add testerpaykit moinsen_runapp
    ```
@@ -53,14 +65,6 @@ Default combo for native targets: the `testerpaykit` SDK **plus**
    );
    const String _apiBaseUrl = 'https://api.testerpaykit.com';
 
-   /// Build-time gate: debug builds always, release builds only with
-   /// --dart-define=MYAPP_TPK=true (TestFlight / beta).
-   const bool _enabledViaDartDefine = bool.fromEnvironment(
-     'MYAPP_TPK',
-     defaultValue: false,
-   );
-   bool get isTesterPayKitEnabled => kDebugMode || _enabledViaDartDefine;
-
    /// Dev/CI escape hatch: bake a tester code in at build time so the
    /// in-app invite-code screen is skipped.
    ///   flutter run --dart-define=TPK_TESTER_CODE=<code>
@@ -74,10 +78,10 @@ Default combo for native targets: the `testerpaykit` SDK **plus**
    TesterPayKit? get currentTesterPayKit =>
        TesterPayKit.isInitialized ? TesterPayKit.instance : null;
 
-   /// Initialise TPK. Fail-safe: returns null when gated off or when
-   /// init throws — TPK must never take the host app down.
+   /// Initialise TPK. Fail-safe: returns null in a store build
+   /// (--dart-define=TPK_CHANNEL=beta missing in release) or when init
+   /// throws — TPK must never take the host app down.
    Future<TesterPayKit?> initTesterPayKit() async {
-     if (!isTesterPayKitEnabled) return null;
      if (_projectId.isEmpty || _projectId.startsWith('<')) return null;
      try {
        return await TesterPayKit.initialize(

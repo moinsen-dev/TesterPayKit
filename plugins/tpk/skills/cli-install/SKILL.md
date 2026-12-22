@@ -44,7 +44,7 @@ on pub.dev as `tpk_cli` — no repo checkout needed.
 ## What you get
 
 - `tpk` — coordinator CLI (login, project, bug, session, job, tester,
-  payout-rule). Every command supports `--json` for agentic use.
+  payout-rule, release). Every command supports `--json` for agentic use.
 - `tpk_mcp` — local read-only MCP server (sessions, bugs, bug context,
   tester queue) using the `tpk login` credentials. This plugin no longer
   registers it; it uses the remote `testerpaykit` MCP server instead

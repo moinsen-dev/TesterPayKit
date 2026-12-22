@@ -47,10 +47,14 @@ host app.
    line of the entry file (see Pitfalls).
    ```bash
    npx expo install \
-     @testerpaykit/expo \
+     @testerpaykit/expo react-native-view-shot \
      @react-native-async-storage/async-storage \
      expo-sensors expo-device expo-application expo-file-system expo-audio
    ```
+
+   `react-native-view-shot` is required: without it every bug report
+   arrives without a screenshot. From the next SDK release a beta build
+   stops at prebuild when it is missing (opt out: `screenshots: false`).
 
    **Then add the config plugin (microphone permission for voice bug
    reports).** Voice records audio; on iOS, touching the mic without an
@@ -73,20 +77,33 @@ host app.
    Metro fast-refresh, so adding the key without rebuilding won't fix the
    crash.
 
-3. **Decide the build-mode / env gate.**
-   Capture only in dev or in explicit beta builds — never in a store
-   release without opt-in. Expo exposes build env via `process.env`
-   (only `EXPO_PUBLIC_*` vars reach the client bundle) and the global
-   `__DEV__`:
+3. **Set up a beta build and a store build (SDK 2.2.0+).**
+   Apple rejects App Store builds with beta-testing features (Guideline
+   2.2), and App Review runs in the same sandbox as TestFlight, so the
+   SDK never guesses at runtime. The build channel is fixed at build
+   time: the config plugin reads `TPK_CHANNEL` (or its `channel` prop)
+   and writes it to `extra.testerpaykit.channel`.
+   - `beta`: TPK active, microphone permission added, and on Android the
+     manifest gets `largest_release_audience = NONPRODUCTION` — Google
+     Play refuses that build in production.
+   - `store` or unset in a release build: TPK is completely inert
+     (`TpkExpo.init` resolves `null`, wrapper/provider render only their
+     children), no microphone permission, no meta-data.
+   - Dev builds (`__DEV__`) without a value are `beta`.
+
+   EAS example (`eas.json`): give the TestFlight / Play-test profile
+   `"env": { "TPK_CHANNEL": "beta" }` and the store profile
+   `"env": { "TPK_CHANNEL": "store" }`. Local builds:
+   `TPK_CHANNEL=beta npx expo prebuild --clean` before archiving. Submit
+   only the store build for review. Hide your own TPK settings with
+   `getBuildChannel() === 'store'`.
 
    | var | meaning |
    |---|---|
+   | `TPK_CHANNEL` (build env, not `EXPO_PUBLIC_`) | `beta` or `store` |
    | `EXPO_PUBLIC_TPK_PROJECT_ID` | project UUID from bootstrap |
    | `EXPO_PUBLIC_TPK_API_URL`    | omit → prod; LAN IP → local dev |
    | `EXPO_PUBLIC_TPK_TESTER_CODE`| dev/CI tester code (skips the in-app screen) |
-   | `EXPO_PUBLIC_TPK_ENABLED`    | `"true"` to force-enable in a release build |
-
-   Gate: `__DEV__ || EXPO_PUBLIC_TPK_ENABLED === 'true'`.
 
 4. **Write a fail-safe bridge `src/tpk/tpkClient.ts`.**
    `TpkExpo.init()` does a network round trip (anonymous-JWT exchange +
@@ -95,17 +112,14 @@ host app.
    ```ts
    import { TpkExpo } from '@testerpaykit/expo';
 
-   const ENABLED =
-     __DEV__ || process.env.EXPO_PUBLIC_TPK_ENABLED === 'true';
    const PROJECT_ID =
      process.env.EXPO_PUBLIC_TPK_PROJECT_ID ?? '<UUID-from-bootstrap>';
    const API_URL = process.env.EXPO_PUBLIC_TPK_API_URL; // undefined → prod
    const TESTER_CODE =
      process.env.EXPO_PUBLIC_TPK_TESTER_CODE ?? 'demo-tester-01';
 
-   /** Fail-safe init: returns null when gated off or when init throws. */
+   /** Fail-safe init: null in a store build or when init throws. */
    export async function initTpk(): Promise<TpkExpo | null> {
-     if (!ENABLED) return null;
      if (!PROJECT_ID || PROJECT_ID.startsWith('<')) return null;
      try {
        return await TpkExpo.init({
@@ -125,9 +139,11 @@ host app.
 
 5. **Mount the SDK — one wrapper (recommended).** `TesterPayKitWrapper`
    is the single-import host integration: wrap your app root and the
-   whole TPK surface is wired — bug-red FAB + radial menu, 5-step
-   BugReportSheet, GeneralFeedbackDialog, SessionEndDialog, long-press →
-   VoiceBugInputSheet, and shake-to-report on native. It is fail-safe by
+   whole TPK surface is wired — bug-red FAB + radial menu, voice first
+   ("Report Bug" and shake open VoiceBugInputSheet, the spoken draft lands
+   on review; "Type instead" and "Report in detail" open the 5-step
+   BugReportSheet; `reportMode="form"` puts the form first),
+   GeneralFeedbackDialog and SessionEndDialog. It is fail-safe by
    construction: when `tpk` is `null` (init gated off, or init threw) the
    FAB still renders and every server-backed action stays disabled — the
    host app runs unchanged.
@@ -138,14 +154,11 @@ host app.
    import { useEffect, useState } from 'react';
    import { initTpk } from './src/tpk/tpkClient';
 
-   const TPK_ENABLED =
-     __DEV__ || process.env.EXPO_PUBLIC_TPK_ENABLED === 'true';
-
    export default function App() {
      const [tpk, setTpk] = useState<TpkExpo | null>(null);
      useEffect(() => { initTpk().then(setTpk); }, []);
 
-     if (!TPK_ENABLED) return <YourRealApp />; // SDK fully absent when gated
+     // In a store build the wrapper renders only its children.
      return (
        <TesterPayKitWrapper tpk={tpk}>
          <YourRealApp />

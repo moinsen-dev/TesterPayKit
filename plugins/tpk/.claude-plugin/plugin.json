@@ -1,7 +1,7 @@
 {
   "name": "tpk",
-  "version": "0.9.0",
-  "description": "TesterPayKit Claude Code plugin. Skills are namespaced /tpk:* (tpk:connect, tpk:bootstrap, tpk:integrate, tpk:status, tpk:cli-install, tpk:fix-next-bug) so they're easy to find among other skills. They wrap the `tpk` CLI (pub.dev: tpk_cli) to bootstrap projects with payout rules, integrate the SDK into Flutter (with moinsen_runapp), Expo/React-Native, Web/TypeScript, or native Swift (iOS/macOS, early access) apps, query status, and CLOSE THE AGENTIC FEEDBACK LOOP via /tpk:fix-next-bug. /tpk:live connects Claude to the developer's own running app (screenshot, screen texts, notes, tap/type/scroll) and keeps a tester checklist. Also registers the remote `testerpaykit` MCP server (api.testerpaykit.com/mcp): order tests with real human testers, read their sessions, verdicts and bugs — set TPK_API_TOKEN from the console first (/tpk:connect). New here? /tpk:guide is an interactive course through the whole system with saved progress. Real testers report, Claude fixes, you ship.",
+  "version": "0.9.2",
+  "description": "In-app bug reports from your testers, fixed in Claude Code. Your testers report by voice or text inside your Flutter, Expo/React Native, web or Swift app; /tpk:fix-next-bug reads the most serious open report, proposes the fix, and asks the tester for a retest once you agree. Also: /tpk:integrate adds the SDK, /tpk:live lets Claude see and use your own running app, /tpk:status shows open reports, and the remote testerpaykit MCP server manages test orders and results. Needs a TesterPayKit account (sign up in the browser); testers currently need a mobile number from Germany, Austria or Switzerland. New here? Start with /tpk:guide.",
   "author": {
     "name": "TesterPayKit",
     "url": "https://testerpaykit.com"

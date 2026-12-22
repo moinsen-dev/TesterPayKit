@@ -81,9 +81,14 @@ during verify, this step was skipped or the origin/port doesn't match.
    | `NEXT_PUBLIC_TPK_PROJECT_ID` | `VITE_TPK_PROJECT_ID` | project UUID |
    | `NEXT_PUBLIC_TPK_API_URL`    | `VITE_TPK_API_URL`    | omit → prod; `http://localhost:18080` → local |
    | `NEXT_PUBLIC_TPK_TESTER_CODE`| `VITE_TPK_TESTER_CODE`| dev/CI tester code |
-   | `NEXT_PUBLIC_TPK_ENABLED`    | `VITE_TPK_ENABLED`    | `"true"` to enable in a prod build |
+   | `NEXT_PUBLIC_TPK_CHANNEL`    | `VITE_TPK_CHANNEL`    | `store` turns TPK off (default `beta`) |
 
-   Gate: `process.env.NODE_ENV !== 'production' || <PREFIX>_TPK_ENABLED === 'true'`.
+   Channel (SDK 2.2.0+): no app store reviews web apps, so the web SDK
+   defaults to `beta`. Pass `channel: resolveBuildChannel(<PREFIX>_TPK_CHANNEL)`
+   to `new TesterPayKit({...})` or `<TesterPayKitProvider channel=…>`;
+   `store` makes the SDK and every `Tpk*` component inert. Use the same
+   variable for a web build that ships inside a store app (Capacitor,
+   Expo web export in a native shell).
    The SDK auto-derives `environment` (local vs prod) from the API
    URL's **host** (localhost / 127.* / 10.* / 192.168.* / *.local →
    local) — no separate flag needed.
@@ -125,9 +130,7 @@ during verify, this step was skipped or the origin/port doesn't match.
    import { useEffect, useState } from 'react';
    import { authTester } from './tpkAuth';
 
-   const ENABLED =
-     process.env.NODE_ENV !== 'production' ||
-     process.env.NEXT_PUBLIC_TPK_ENABLED === 'true';
+   const ENABLED = process.env.NEXT_PUBLIC_TPK_CHANNEL !== 'store';
 
    export function useTpk() {
      const [sdk, setSdk] = useState<TesterPayKit | null>(null);

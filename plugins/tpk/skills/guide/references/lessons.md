@@ -295,8 +295,8 @@ where money starts.
   second call with that token acts, and you pay yourself in the browser.
 - **Feedback order** — opinions instead of tests: people look at a URL or
   description and answer fixed questions (what is it, would you use / pay
-  / recommend it) plus up to 8 of your own. It has an invite link for your
-  own people.
+  / recommend it) plus at most 3 of your own. It has an invite link for your
+  own people, who answer in the TesterPayKit app with one tap.
 - Results are marked `origin: "human"` or `origin: "ai"` (TesterPayKit's
   AI testers); by default you only get human results.
 

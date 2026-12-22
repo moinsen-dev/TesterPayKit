@@ -1,15 +1,15 @@
 # TesterPayKit Claude Code plugins
 
 The official Claude Code plugin marketplace for
-[TesterPayKit](https://testerpaykit.com) — the crowd-testing platform
-for AI-built apps. The marketplace manifest sits at the repository root
+[TesterPayKit](https://testerpaykit.com), the in-app bug reporting and
+feedback toolkit. The marketplace manifest sits at the repository root
 (`.claude-plugin/marketplace.json`); the plugins live here.
 
 ## Current plugins
 
 | Plugin | Description |
 |---|---|
-| **tpk** | Drives the TesterPayKit crowd-testing lifecycle from inside a Claude Code session — install the `tpk` CLI from pub.dev, bootstrap a project (incl. payout rule), integrate an SDK, query sessions/bugs/recruiting, and close the agentic feedback loop with `/tpk:fix-next-bug`. All skills are namespaced `/tpk:*`. Also registers the remote `testerpaykit` MCP server (order tests with real testers, read results; needs `TPK_API_TOKEN`, see `/tpk:connect`). |
+| **tpk** | Brings your testers' in-app bug reports into Claude Code — install the `tpk` CLI from pub.dev, bootstrap a project (incl. payout rule), integrate an SDK, query sessions/bugs/recruiting, and close the agentic feedback loop with `/tpk:fix-next-bug`. All skills are namespaced `/tpk:*`. Also registers the remote `testerpaykit` MCP server (test orders and their results; needs `TPK_API_TOKEN`, see `/tpk:connect`). |
 
 ## Supported SDK targets (`/tpk:integrate`)
 
@@ -17,7 +17,7 @@ for AI-built apps. The marketplace manifest sits at the repository root
 |---|---|---|
 | Flutter (iOS/Android/desktop/web) | `testerpaykit` (pub.dev), default combo with `moinsen_runapp` | Published, reference SDK |
 | Expo / React Native | `@testerpaykit/expo` (npm) | Published |
-| Web / TypeScript (React, Next.js, Vite) | `@testerpaykit/react` + `@testerpaykit/sdk` | Built, not yet on npm (early access) |
+| Web / TypeScript (React, Next.js, Vite) | `@testerpaykit/react` + `@testerpaykit/sdk` | Published |
 | Native Swift (iOS 15+ / macOS 12+) | `TesterPayKit` Swift Package — full behavioral parity + built-in SwiftUI tester experience (floating feedback button, bug report, voice input, screenshot annotation, tester dashboard, session-end incl. demand-signal questions) | Early access (path dependency; contact business@moinsen.dev) |
 
 The Flutter, TypeScript and Swift clients speak the same wire contract
