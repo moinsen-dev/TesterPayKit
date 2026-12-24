@@ -41,6 +41,7 @@ It is free in the beta when your own people test voluntarily.
 | `/tpk:status` | Shows projects, sessions and open reports |
 | `/tpk:fix-next-bug` | Takes the most serious open report and proposes a fix |
 | `/tpk:live` | Lets Claude see and use your own running app |
+| `/tpk:test-drive` | Claude uses your app like a tester would and writes a report; needs no SDK |
 | `/tpk:connect` | Connects the remote MCP server for test orders and results |
 
 ## Try it

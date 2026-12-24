@@ -104,7 +104,7 @@ only lasts if all three sides win.
   is the CLI or console, on purpose).
 - **Skills** in this plugin wrap all of that: `/tpk:connect`,
   `/tpk:bootstrap`, `/tpk:integrate`, `/tpk:status`, `/tpk:live`,
-  `/tpk:fix-next-bug`.
+  `/tpk:fix-next-bug`, `/tpk:test-drive`.
 
 **Picture.**
 ```
@@ -126,8 +126,8 @@ name the skill that fixes it — do not run it.
 - 2b. *Where does a tester tap "Bug melden"?*
   - ✔ Inside your app, through the SDK.
   - ✘ In the console. — The console is for you, not for testers in the app.
-  - ✘ In a separate TesterPayKit app. — Not yet; testers work inside the
-    app they test.
+  - ✘ In the TesterPayKit phone app. — That one is for the account: finding
+    apps, connecting them, messages and money.
 
 **Take-away.** Testers live in the SDK, you live in the console, Claude
 lives in CLI + MCP.
@@ -243,15 +243,16 @@ the phone number matters.
   reports are never anonymous to you, without exposing personal data.
 - **Getting testers into your app** — a public **waitlist** page for your
   project; you pick people and invite them. For iOS betas the invite can
-  go straight into TestFlight (Apple sends the mail). In the app the
-  person taps something like "Beta-Tester werden", confirms their number,
-  and once approved the bug button appears.
+  go straight into TestFlight (Apple sends the mail). The
+  person confirms their number once in the TesterPayKit phone app. In your
+  app they tap "Become a tester" and type the code the phone app shows
+  under "Connect an app". Once approved, the bug button appears.
 - *Not yet:* waitlist actions through Claude (MCP) — today in the console.
 
 **Picture.**
 ```
  waitlist sign-up ─▶ confirmed email ─▶ you invite (TestFlight)
-   ─▶ installs app ─▶ "Beta-Tester werden" ─▶ SMS code
+   ─▶ installs app ─▶ "Become a tester" ─▶ code from the TesterPayKit app
    ─▶ approved ─▶ bug button appears
 ```
 
@@ -455,6 +456,9 @@ and know where your yes is needed.
 - `/tpk:live` connects Claude to your own app on your own phone:
   screenshot, screen texts, notes you send from the device, and tapping
   through a checklist. Only your device, only when you switch it on.
+- `/tpk:test-drive` lets Claude use your app from the outside like a tester
+  and write a report, without the SDK. Useful before you invite people; it
+  does not replace them.
 - **Where your yes is needed**: anything that costs money (publishing,
   accepting results) and every deploy of your app. Marking a bug fixed can
   release money too — review what Claude marks.

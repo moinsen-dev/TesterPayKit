@@ -60,16 +60,15 @@ screenshot+gut-feel.
    duplicate, rejected, fixed, verified.)
    Then fetch the LLM-ready blob:
    ```bash
-   tpk --json bug context <top-bug-id> > /tmp/tpk-bug.json
+   tpk --json bug context <top-bug-id>
    ```
-   Read `/tmp/tpk-bug.json`. Key fields to anchor on:
+   Key fields to anchor on:
    - `bug.title` / `bug.description` — what the tester typed
    - `bug.currentScreen` — where they were when it happened
    - `bug.severity`, `bug.frequency`, `bug.affectedFeature`
    - `repro.fromBreadcrumbs` — last ~20 actions, each with
      `{t, action, screen, widget}`. The widget names map directly
-     into the host's source if it uses TPK's `TesterTaskRelevant`
-     annotations; otherwise grep for the widget name.
+     into the host's source: grep for the widget name.
    - `device.platform`, `device.osVersion`, `device.model` — to know
      whether this is a platform-specific bug
    - `app.buildMode` / `app.environment` — debug vs release, local vs prod
@@ -109,7 +108,7 @@ screenshot+gut-feel.
    creates a retest assignment, and notifies the reporting tester
    ("your bug was fixed — please verify"), feeding the tester's
    verify/reward chain. Optionally hand the retest to a specific
-   tester with `--tester <uuid|code>`.
+   tester with `--tester <uuid>`.
 
    If the bug turns out to be invalid instead, close it without a
    retest: `tpk bug status <bug-id> --to rejected` (or
@@ -139,10 +138,3 @@ screenshot+gut-feel.
   AND no repro steps AND a 5-word description, surface that and ask
   the user to triage manually. The point of the loop is amplified
   signal, not amplified noise.
-
-## Loop hygiene (long-term)
-
-When this skill is used 50+ times against the same project, the
-breadcrumb→source-file mapping becomes a learnable pattern. A future
-iteration should cache "widget X lives in file Y line N" in `.tpk/`
-so subsequent invocations skip the grep step.

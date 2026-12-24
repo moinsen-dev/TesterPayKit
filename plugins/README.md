@@ -9,22 +9,20 @@ feedback toolkit. The marketplace manifest sits at the repository root
 
 | Plugin | Description |
 |---|---|
-| **tpk** | Brings your testers' in-app bug reports into Claude Code — install the `tpk` CLI from pub.dev, bootstrap a project (incl. payout rule), integrate an SDK, query sessions/bugs/recruiting, and close the agentic feedback loop with `/tpk:fix-next-bug`. All skills are namespaced `/tpk:*`. Also registers the remote `testerpaykit` MCP server (test orders and their results; needs `TPK_API_TOKEN`, see `/tpk:connect`). |
+| **tpk** | Brings your testers' in-app bug reports into Claude Code — install the `tpk` CLI from pub.dev, bootstrap a project, integrate an SDK, query sessions/bugs/recruiting, and close the agentic feedback loop with `/tpk:fix-next-bug`. All skills are namespaced `/tpk:*`. Also registers the remote `testerpaykit` MCP server (test orders and their results; needs `TPK_API_TOKEN`, see `/tpk:connect`). |
 
 ## Supported SDK targets (`/tpk:integrate`)
 
 | Target | Package | Status |
 |---|---|---|
-| Flutter (iOS/Android/desktop/web) | `testerpaykit` (pub.dev), default combo with `moinsen_runapp` | Published, reference SDK |
+| Flutter (iOS, Android) | `testerpaykit` (pub.dev) | Published |
 | Expo / React Native | `@testerpaykit/expo` (npm) | Published |
-| Web / TypeScript (React, Next.js, Vite) | `@testerpaykit/react` + `@testerpaykit/sdk` | Published |
-| Native Swift (iOS 15+ / macOS 12+) | `TesterPayKit` Swift Package — full behavioral parity + built-in SwiftUI tester experience (floating feedback button, bug report, voice input, screenshot annotation, tester dashboard, session-end incl. demand-signal questions) | Early access (path dependency; contact business@moinsen.dev) |
+| Web (React, Next.js, Vite) | `@testerpaykit/react` + `@testerpaykit/sdk` (npm) | Published |
+| Swift (iOS 15+, macOS 12+) | `TesterPayKit` Swift package | Early access; contact business@moinsen.dev |
 
-The Flutter, TypeScript and Swift clients speak the same wire contract
-(`sdk-contract.yaml`, validated 28/28 on each): anonymous tester auth,
-durable offline outbox, crash capture, weekly earnings submission with
-a server-verified integrity hash, and the phase-3 demand signal
-("would you use / pay for / recommend it?").
+All four follow one contract and run the same test cases: a report is written
+to the device first and arrives exactly once, a store build has nothing of
+TesterPayKit in it, and the host app is never blocked.
 
 ## Install
 
@@ -33,9 +31,9 @@ claude plugin marketplace add moinsen-dev/TesterPayKit
 claude plugin install tpk@testerpaykit
 ```
 
-You get eight skills (`/tpk:guide`, `/tpk:connect`, `/tpk:cli-install`,
+You get nine skills (`/tpk:guide`, `/tpk:connect`, `/tpk:cli-install`,
 `/tpk:bootstrap`, `/tpk:integrate`, `/tpk:status`, `/tpk:live`,
-`/tpk:fix-next-bug`) plus the remote
+`/tpk:fix-next-bug`, `/tpk:test-drive`) plus the remote
 `testerpaykit` MCP server. The CLI itself installs with
 `dart pub global activate tpk_cli` — the `cli-install` skill walks Claude
 through it. New to TesterPayKit? Start with `/tpk:guide`: nine short
@@ -83,7 +81,7 @@ plugins/
     ├── .claude-plugin/plugin.json  # manifest + remote MCP server
     ├── LICENSE                     # MIT
     └── skills/                     # connect, bootstrap, integrate (+ references/),
-                                    # status, cli-install, fix-next-bug
+                                    # status, cli-install, fix-next-bug, live, test-drive
 ```
 
 ## Updating

@@ -5,8 +5,7 @@ description: >
   PATH and usable from any directory. Trigger when the user says
   "install tpk", "install TesterPayKit CLI", "set up tpk", "global tpk",
   or asks how to make `tpk` reachable from any terminal. Also trigger on
-  `command not found: tpk`. Installs the `tpk_cli` package (the `tpk`
-  CLI, plus `tpk_mcp`, a local read-only MCP server).
+  `command not found: tpk`. Installs the `tpk_cli` package.
 ---
 
 # Install the tpk CLI globally
@@ -28,7 +27,7 @@ on pub.dev as `tpk_cli` — no repo checkout needed.
    ```bash
    dart pub global activate tpk_cli
    ```
-   This puts both `tpk` and `tpk_mcp` into `~/.pub-cache/bin/`.
+   This puts `tpk` into `~/.pub-cache/bin/`.
 
 3. Verify:
    ```bash
@@ -44,12 +43,10 @@ on pub.dev as `tpk_cli` — no repo checkout needed.
 ## What you get
 
 - `tpk` — coordinator CLI (login, project, bug, session, job, tester,
-  payout-rule, release). Every command supports `--json` for agentic use.
-- `tpk_mcp` — local read-only MCP server (sessions, bugs, bug context,
-  tester queue) using the `tpk login` credentials. This plugin no longer
-  registers it; it uses the remote `testerpaykit` MCP server instead
-  (`/tpk:connect`). Register `tpk_mcp` yourself only if you need it:
-  `claude mcp add tpk -- tpk_mcp`.
+  release). Every command supports `--json` for agentic use.
+
+Claude Code does not need the CLI to read bugs and test orders: that goes
+through the `testerpaykit` MCP server (`/tpk:connect`).
 
 ## Troubleshooting
 

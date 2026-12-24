@@ -3,9 +3,8 @@ name: bootstrap
 description: >
   Bootstrap a brand-new TesterPayKit project end-to-end from inside a
   Claude Code session — log in the coordinator account (device-auth via
-  browser), create the project (capturing its UUID), set a payout rule
-  if testers are to be paid, and emit the env-var lines the
-  host app needs. Trigger when the user says "set up TPK for this
+  browser), create the project (capturing its UUID), and hand the id to
+  the app. Trigger when the user says "set up TPK for this
   project", "create a TPK project", "bootstrap TesterPayKit", "onboard
   this app to TesterPayKit", or asks how to wire a fresh app into TPK.
   This is the canonical "first-touch" skill — runs once per host app.
@@ -15,8 +14,8 @@ description: >
 
 # Bootstrap a TesterPayKit project
 
-Goal: from zero to "the host app can submit bug reports to
-api.testerpaykit.com" in a handful of CLI calls.
+Goal: from zero to a project the app can send reports to, in a handful of
+CLI calls.
 
 ## Prerequisites
 
@@ -24,7 +23,8 @@ api.testerpaykit.com" in a handful of CLI calls.
   the `cli-install` skill first.
 - API reachable: `curl -s https://api.testerpaykit.com/health` returns
   `{"status":"healthy",...}`. If not, surface that to the user and
-  stop — there is nothing to bootstrap against.
+  stop — there is nothing to bootstrap against. (If the user works with
+  another TesterPayKit server, check that one's `/health` instead.)
 - A coordinator account. The user creates it once in the browser with an
   email address, from any country: https://app.testerpaykit.com/signup.
   It is ready once they open the link in the confirmation mail. The user
@@ -57,8 +57,8 @@ api.testerpaykit.com" in a handful of CLI calls.
    back on the approval page. The CLI polls until approved and stores the
    JWT. No account yet → see Prerequisites.
 
-   There is no password login. Non-interactive / CI runs pass a
-   stored JWT with the global `--token` flag — never log it.
+   There is no password login. Runs without a person pass a token with the
+   global `--token` flag; never log it.
 
 3. **Pick a project bundle-id.**
    For a Flutter app:
@@ -82,47 +82,33 @@ api.testerpaykit.com" in a handful of CLI calls.
    ```
    Capture the `id` field — that's the project UUID.
 
-6. **Create a payout rule — only for paid testing.**
-   Skip this step when the user's own people test voluntarily, which is
-   the normal case in the beta. Without an active payout rule the server computes €0 for every
-   tester submission. "SDK integrated" does not mean "testers get
-   paid" until this exists:
-   ```bash
-   tpk --json payout-rule create <project-uuid> \
-     --name "Standard" \
-     --base-amount 5.00 \
-     --per-minute-rate 0.25 \
-     --currency EUR \
-     --max-payout 25.00
-   ```
-   Ask the user for the amounts — they are the coordinator's budget
-   decision, not a default to guess. `--upsert` replaces an existing
-   active rule (without it the server returns 409 if one exists).
-   Verify with `tpk payout-rule list`.
-
-7. **(Optional) Enable recruiting.**
+6. **(Optional) Enable recruiting.**
    If the user wants testers to find and apply to the project via the
    TPK job board, recruiting is switched on in the web console
    (project → Recruiting tab on app.testerpaykit.com). Point the user
    there; check the pipeline later with `tpk job list` and
    `tpk job applications <project-uuid>`.
 
-8. **Emit the wiring snippet.**
+7. **Emit the wiring snippet.**
    Print to the user:
    ```
    TPK project created: <name> (<bundle-id>)
    UUID: <uuid>
-   Payout rule: <name> — base <x> + <y>/min (<currency>)
 
    Pass this UUID to your app's TPK SDK — the `integrate` skill wires
    it per platform:
      Flutter:  flutter run --dart-define=TPK_PROJECT_ID=<uuid>
      Expo:     EXPO_PUBLIC_TPK_PROJECT_ID=<uuid>
      Web:      NEXT_PUBLIC_TPK_PROJECT_ID=<uuid>  (or VITE_TPK_PROJECT_ID)
+               plus NEXT_PUBLIC_TPK_CHANNEL=beta (or VITE_TPK_CHANNEL) in
+               test builds only; without it the SDK stays off
+     Swift:    TesterPayKitConfig(projectId: "<uuid>")
    ```
+   Mention that paying testers is a separate decision of the owner in the
+   console; a new project pays nothing by itself.
 
-9. **Hand off** to the `integrate` skill if the host app doesn't yet
-   have a bridge file — that one handles the actual SDK wiring.
+8. **Hand off** to the `integrate` skill if the host app doesn't
+   use the SDK yet.
 
 ## What this skill does NOT do
 

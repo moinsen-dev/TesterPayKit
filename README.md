@@ -23,7 +23,7 @@ claude plugin install tpk@testerpaykit
 
 You get `/tpk:guide` (an interactive course through the whole system, with saved progress), `/tpk:cli-install`, `/tpk:bootstrap` (creates your project),
 `/tpk:integrate` (adds the SDK to a Flutter, Expo, web or Swift app),
-`/tpk:status`, `/tpk:fix-next-bug` and `/tpk:live`, plus the remote
+`/tpk:status`, `/tpk:fix-next-bug`, `/tpk:live` and `/tpk:test-drive`, plus the remote
 `testerpaykit` MCP server: Claude prepares test tasks for your testers and reads
 their sessions, verdicts and bug reports — and, with the live link switched
 on in your own app, sees its screen, reads the notes you send from it, taps
@@ -36,11 +36,11 @@ walks you through it. Details: [plugins/README.md](plugins/README.md).
 |---|---|---|
 | `testerpaykit` — Flutter SDK | [pub.dev](https://pub.dev/packages/testerpaykit) | `flutter pub add testerpaykit` |
 | `@testerpaykit/expo` — Expo / React Native SDK | [npm](https://www.npmjs.com/package/@testerpaykit/expo) | `npx expo install @testerpaykit/expo` |
-| `@testerpaykit/react` — Web / React SDK | [npm](https://www.npmjs.com/package/@testerpaykit/react) | `npm install @testerpaykit/react` |
+| `@testerpaykit/react` — Web / React SDK | [npm](https://www.npmjs.com/package/@testerpaykit/react) | `npm install @testerpaykit/react @testerpaykit/sdk` |
 | `tpk_cli` — CLI | [pub.dev](https://pub.dev/packages/tpk_cli) | `dart pub global activate tpk_cli` |
 
-The SDKs (Flutter, Expo, Web, Swift) ship together and always carry the same
-version number. The Swift package is available on request
+The SDKs (Flutter, Expo, Web, Swift) ship together, with the same version
+number and the same features. The Swift package is in early access
 (business@moinsen.dev).
 
 A TesterPayKit account is needed to create projects. Developers from any

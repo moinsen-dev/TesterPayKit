@@ -3,7 +3,7 @@
   "name": "com.testerpaykit/testerpaykit",
   "title": "TesterPayKit",
   "description": "Read in-app bug reports from your own testers, plan what they test and see your app live.",
-  "version": "0.9.2",
+  "version": "3.0.0",
   "websiteUrl": "https://testerpaykit.com/claude-code",
   "remotes": [
     {

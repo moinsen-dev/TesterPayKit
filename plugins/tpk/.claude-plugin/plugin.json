@@ -1,6 +1,6 @@
 {
   "name": "tpk",
-  "version": "0.9.2",
+  "version": "3.0.0",
   "description": "In-app bug reports from your testers, fixed in Claude Code. Your testers report by voice or text inside your Flutter, Expo/React Native, web or Swift app; /tpk:fix-next-bug reads the most serious open report, proposes the fix, and asks the tester for a retest once you agree. Also: /tpk:integrate adds the SDK, /tpk:live lets Claude see and use your own running app, /tpk:status shows open reports, and the remote testerpaykit MCP server manages test orders and results. Needs a TesterPayKit account (sign up in the browser); testers currently need a mobile number from Germany, Austria or Switzerland. New here? Start with /tpk:guide.",
   "author": {
     "name": "TesterPayKit",
@@ -14,7 +14,8 @@
     "./skills/integrate",
     "./skills/status",
     "./skills/cli-install",
-    "./skills/fix-next-bug"
+    "./skills/fix-next-bug",
+    "./skills/test-drive"
   ],
   "mcpServers": {
     "testerpaykit": {
